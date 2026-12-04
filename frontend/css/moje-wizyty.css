@@ -1,0 +1,44 @@
+/* =========================================================================
+   moje-wizyty.css — lista wizyt klienta
+   ========================================================================= */
+
+.top-right { display: flex; align-items: center; gap: 12px; }
+.mine { max-width: 880px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) max(4vw, 16px) 80px; }
+.mine-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.mine-head h1 { font-size: clamp(36px, 5vw, 52px); text-transform: uppercase; }
+.mine-title { margin: 28px 0 10px; font-family: var(--font-body); font-size: 15px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cognac-soft); }
+.visits { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.visit {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center;
+  padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.visit.is-cancelled { opacity: 0.6; }
+.visit-date { display: grid; justify-items: center; padding: 8px 0; border-radius: var(--radius-sm); background: var(--surface-2); }
+.visit-date b { font-family: var(--font-display); font-size: 26px; font-weight: 500; line-height: 1; }
+.visit-date span { color: var(--muted); font-size: 13px; }
+.visit-main h3 { margin: 0 0 4px; font-family: var(--font-body); font-size: 17px; font-weight: 600; }
+.visit-main p { margin: 0; font-size: 14px; }
+.visit-main .muted::first-letter { text-transform: uppercase; }
+.visit-note { margin-top: 6px !important; color: var(--faint); font-style: italic; }
+.visit-side { display: grid; justify-items: end; gap: 8px; }
+.visit-side strong { font-size: 17px; white-space: nowrap; }
+.empty { padding: 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); }
+.empty a { color: var(--cognac-soft); }
+.mine .proto-note { margin-top: 32px; }
+
+/* statusy (te same kolory co w grafiku) */
+.pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 13px; border: 1px solid var(--st); background: var(--st-bg); color: var(--st-ink); white-space: nowrap; }
+.st-CONFIRMED { --st: var(--cognac); --st-bg: rgba(160, 82, 45, 0.2); --st-ink: #f2d6c1; }
+.st-IN_SERVICE { --st: var(--copper); --st-bg: #b85d43; --st-ink: #ffffff; }
+.st-ARRIVED { --st: var(--steel); --st-bg: rgba(107, 130, 150, 0.24); --st-ink: #d3e2ee; }
+.st-COMPLETED { --st: #5d6268; --st-bg: rgba(255, 255, 255, 0.05); --st-ink: var(--muted); }
+.st-CANCELLED { --st: #5d6268; --st-bg: transparent; --st-ink: var(--faint); }
+.btn-danger { background: var(--danger); color: #1c1e21; }
+
+@media (max-width: 600px) {
+  .visit { grid-template-columns: 56px minmax(0, 1fr); }
+  .visit-side { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; align-items: center; justify-items: start; }
+  .visit-side .btn { justify-self: end; }
+  .top-right { gap: 8px; }
+  .top-right .topnav a { padding: 0 10px; }
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moje wizyty · Brzytwa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/moje-wizyty.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="m8.5 8.5 11 7.5M8.5 15.5l11-7.5"/></svg></span>
+      <span class="brand-name">Brzytwa<small>Barber Loft</small></span>
+    </a>
+    <div class="top-right">
+      <nav class="topnav" aria-label="Nawigacja">
+        <a href="index.html">Rezerwacja</a>
+        <a href="moje-wizyty.html" aria-current="page">Moje wizyty</a>
+      </nav>
+      <div class="account" id="account"></div>
+    </div>
+  </header>
+
+  <main class="mine">
+    <div id="gate"></div>
+    <div id="content" hidden>
+      <div class="mine-head">
+        <h1>Moje wizyty</h1>
+        <a class="btn btn-primary btn-sm" href="index.html"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Umów wizytę</a>
+      </div>
+      <p class="form-error" id="error" role="alert" hidden></p>
+      <section>
+        <h2 class="mine-title">Nadchodzące</h2>
+        <ul class="visits" id="upcoming"></ul>
+      </section>
+      <section>
+        <h2 class="mine-title">Historia</h2>
+        <ul class="visits" id="history"></ul>
+      </section>
+      <p class="proto-note" id="modeNote"></p>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/login-gate.js"></script>
+  <script src="js/moje-wizyty.js"></script>
+</body>
+</html>

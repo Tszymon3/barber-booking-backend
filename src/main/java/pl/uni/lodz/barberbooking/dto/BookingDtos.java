@@ -48,6 +48,10 @@ public class BookingDtos {
             @Size(max = 500, message = "Notatka może mieć maks. 500 znaków") String notes
     ) {}
 
+    public record UpdateAppointmentStatusRequest(
+            @NotNull(message = "Status wizyty jest wymagany") AppointmentStatus status
+    ) {}
+
     public record AppointmentResponse(
             Long id,
             LocalDateTime startTime,

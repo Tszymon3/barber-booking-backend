@@ -199,7 +199,7 @@ Lista wraca już posortowana — na górze są barberzy z najszybszym wolnym ter
 
 ### Anulowanie wizyty
 - **Metoda i URL:** `PATCH /api/appointments/{id}/cancel`
-- **Kto ma dostęp:** `CLIENT` (tylko swoje, najpóźniej 2h przed startem), `BARBER` (tylko wizyty u siebie), `ADMIN` (każdą)
+- **Kto ma dostęp:** `CLIENT` (tylko swoje wizyty ze statusem `CONFIRMED`, najpóźniej 2h przed startem — nie można anulować `ARRIVED` ani `IN_PROGRESS`), `BARBER` (tylko wizyty u siebie), `ADMIN` (każdą)
 - **JSON, który wróci:**
 ```json
 {
@@ -281,6 +281,42 @@ Backend sam rozpoznaje fryzjera po tokenie — nie trzeba wysyłać `barberId`.
 }
 ```
 
+### Zmiana statusu wizyty z poziomu grafiku
+- **Metoda i URL:** `PATCH /api/appointments/{id}/status`
+- **Kto ma dostęp:** `BARBER` (tylko wizyty u siebie), `ADMIN` (każdą wizytę)
+- **JSON do wysłania:**
+```json
+{
+  "status": "ARRIVED"
+}
+```
+- **JSON, który wróci:**
+```json
+{
+  "id": 1,
+  "startTime": "2026-12-03T10:15:00",
+  "endTime": "2026-12-03T10:45:00",
+  "durationMinutes": 30,
+  "status": "ARRIVED",
+  "serviceId": 1,
+  "serviceName": "Strzyżenie męskie",
+  "servicePrice": 80.00,
+  "barberId": 2,
+  "barberName": "Jan Kowalski",
+  "clientName": "Adam Kliencki",
+  "clientPhone": "500000004",
+  "notes": "Proszę krótko po bokach"
+}
+```
+*(Wszystkie 5 dostępnych wartości pola `status`:*
+- *`CONFIRMED` — potwierdzona (domyślny status po rezerwacji)*
+- *`ARRIVED` — klient na miejscu*
+- *`IN_PROGRESS` — w trakcie*
+- *`COMPLETED` — zakończona*
+- *`CANCELLED` — anulowana (jako jedyna zwalnia termin w kalendarzu)*
+
+*Uwaga: nie można już zmienić statusu wizyty, która ma status `CANCELLED` albo `COMPLETED`.)*
+
 ### Dodanie własnej blokady czasu / nieobecności
 - **Metoda i URL:** `POST /api/absences`
 - **Kto ma dostęp:** `BARBER` (dodaje wyłącznie sobie — `barberId` może być `null`)
@@ -359,6 +395,12 @@ Backend sam rozpoznaje fryzjera po tokenie — nie trzeba wysyłać `barberId`.
 - **Metoda i URL:** `GET /api/appointments/calendar?barberId=2&date=2026-12-03`
 - **Kto ma dostęp:** `ADMIN`
 - **JSON, który wróci:** tablica wizyt w takim samym formacie jak wyżej.
+
+### Zmiana statusu dowolnej wizyty
+- **Metoda i URL:** `PATCH /api/appointments/{id}/status`
+- **Kto ma dostęp:** `ADMIN` (dla dowolnego fryzjera)
+- **JSON do wysłania:** `{ "status": "IN_PROGRESS" }` *(wartości: `CONFIRMED`, `ARRIVED`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`)*
+- **JSON, który wróci:** zaktualizowany obiekt wizyty (jak w sekcji 4).
 
 ### Zarządzanie blokadami (dla dowolnego fryzjera)
 - **Dodanie blokady:** `POST /api/absences` — dostęp: `ADMIN`

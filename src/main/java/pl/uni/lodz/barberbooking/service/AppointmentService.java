@@ -136,7 +136,33 @@ public class AppointmentService {
                 .toList();
     }
 
-    // Anuluje wizytę: klient tylko swoją i najpóźniej 2h przed, fryzjer tylko wizyty u siebie, admin każdą.
+    // Zmienia status wizyty z poziomu grafiku: fryzjer tylko u siebie, admin każdej; anulowanej i zakończonej nie ruszamy.
+    @Transactional
+    public AppointmentResponse updateAppointmentStatus(Long appointmentId, AppointmentStatus newStatus) {
+        User currentUser = SecurityUtils.currentUser();
+
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Nie znaleziono wizyty"));
+
+        if (currentUser.getRole() == Role.BARBER && !appointment.getBarber().getId().equals(currentUser.getId())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Fryzjer może zmieniać status wyłącznie wizyt u siebie");
+        }
+
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED
+                || appointment.getStatus() == AppointmentStatus.COMPLETED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Nie można zmienić statusu anulowanej ani zakończonej wizyty");
+        }
+
+        if (appointment.getStatus() == newStatus) {
+            return mapToResponse(appointment);
+        }
+
+        appointment.setStatus(newStatus);
+        return mapToResponse(appointment);
+    }
+
+    // Anuluje wizytę: klient tylko swoją (CONFIRMED i najpóźniej 2h przed), fryzjer tylko u siebie, admin każdą.
     @Transactional
     public AppointmentResponse cancelAppointment(Long appointmentId) {
         User currentUser = SecurityUtils.currentUser();
@@ -155,6 +181,11 @@ public class AppointmentService {
             case CLIENT -> {
                 if (appointment.getClient() == null || !appointment.getClient().getId().equals(currentUser.getId())) {
                     throw new ApiException(HttpStatus.FORBIDDEN, "Nie masz uprawnień do anulowania tej wizyty");
+                }
+                if (appointment.getStatus() == AppointmentStatus.ARRIVED
+                        || appointment.getStatus() == AppointmentStatus.IN_PROGRESS) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST,
+                            "Nie można anulować wizyty, gdy klient jest już na miejscu lub usługa jest w trakcie");
                 }
                 if (!LocalDateTime.now().plusHours(CLIENT_CANCEL_LIMIT_HOURS).isBefore(appointment.getStartTime())) {
                     throw new ApiException(HttpStatus.BAD_REQUEST,

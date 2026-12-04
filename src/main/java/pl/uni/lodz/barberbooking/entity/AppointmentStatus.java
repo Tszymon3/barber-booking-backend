@@ -1,8 +1,10 @@
 package pl.uni.lodz.barberbooking.entity;
 
-// Stan wizyty. Anulowana (CANCELLED) zwalnia termin u fryzjera.
+// Stan wizyty. Tylko anulowana (CANCELLED) zwalnia termin u fryzjera.
 public enum AppointmentStatus {
     CONFIRMED,
-    CANCELLED,
-    COMPLETED
+    ARRIVED,
+    IN_PROGRESS,
+    COMPLETED,
+    CANCELLED
 }

@@ -52,6 +52,15 @@ public class AppointmentController {
         return ResponseEntity.ok(appointmentService.getSalonDayCalendar(date));
     }
 
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('BARBER', 'ADMIN')")
+    public ResponseEntity<AppointmentResponse> updateAppointmentStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateAppointmentStatusRequest request
+    ) {
+        return ResponseEntity.ok(appointmentService.updateAppointmentStatus(id, request.status()));
+    }
+
     @PatchMapping("/{id}/cancel")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable Long id) {

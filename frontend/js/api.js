@@ -136,6 +136,12 @@ const mapAppointment = (a) => ({
   note: a.notes || "",
   status: statusFromApi(a.status),
 });
+// Nieobecność / blokada czasu barbera. start i end jako "YYYY-MM-DDTHH:MM" (koniec bez wliczenia).
+const mapAbsence = (a) => ({
+  id: a.id, barberId: a.barberId, barberName: a.barberName || "",
+  start: String(a.startTime).slice(0, 16), end: String(a.endTime).slice(0, 16),
+  reason: a.reason || "",
+});
 const mapAuth = (r, extra = {}) => ({
   id: r.userId, firstName: r.firstName, lastName: r.lastName,
   name: `${r.firstName} ${r.lastName}`.trim(), email: r.email, role: r.role,
@@ -258,6 +264,27 @@ const ApiBackend = {
     if (status === "CANCELLED") clearSlotCache();
     return mapAppointment(r);
   },
+
+  /* --- Nieobecności (urlop, przerwa itp.) — /api/absences, tylko BARBER i ADMIN ---
+     Barber widzi i dodaje tylko swoje (barberId pomijamy), admin wszystkie (barberId wymagany). */
+  async getAbsences({ barberId } = {}) {
+    const q = barberId ? `?barberId=${barberId}` : "";
+    return (await http(`/absences${q}`)).map(mapAbsence);
+  },
+
+  async createAbsence({ barberId, start, end, reason }) {
+    const user = await this.currentUser();
+    const body = { startTime: `${start}:00`, endTime: `${end}:00`, reason: reason || null };
+    if (user?.role === "ADMIN") body.barberId = barberId;
+    const r = await http("/absences", { method: "POST", body });
+    clearSlotCache(); // wolne terminy się zmieniły
+    return mapAbsence(r);
+  },
+
+  async deleteAbsence(id) {
+    await http(`/absences/${id}`, { method: "DELETE" });
+    clearSlotCache();
+  },
 };
 
 /* =========================================================================
@@ -297,7 +324,18 @@ const memory = {
   overrides: store.get("brzytwa.overrides", {}),
   users: store.get("brzytwa.users", []),
   session: store.get("brzytwa.session", null),
+  absences: store.get("brzytwa.absences", []),
 };
+
+// Część dnia (w minutach od północy), którą zajmują nieobecności barbera: [[od, do], ...]
+function absenceRangesForDay(absences, barberId, dateISO) {
+  const dayStart = `${dateISO}T00:00`;
+  const next = fromISODate(dateISO); next.setDate(next.getDate() + 1);
+  const dayEnd = `${toISODate(next)}T00:00`;
+  return absences
+    .filter((a) => a.barberId === barberId && a.start < dayEnd && a.end > dayStart)
+    .map((a) => [a.start <= dayStart ? 0 : toMin(a.start.slice(11)), a.end >= dayEnd ? 24 * 60 : toMin(a.end.slice(11))]);
+}
 
 async function hashPassword(password) {
   try {
@@ -372,7 +410,8 @@ function freeSlotsForBarber(barber, service, dateISO) {
   const [open, close] = openingHours(dateISO);
   const busy = mockBookingsForDate(dateISO)
     .filter((b) => b.barberId === barber.id && b.status !== "CANCELLED")
-    .map((b) => { const s = toMin(b.time); return [s, s + b.durationMin]; });
+    .map((b) => { const s = toMin(b.time); return [s, s + b.durationMin]; })
+    .concat(absenceRangesForDay(memory.absences, barber.id, dateISO)); // urlop blokuje terminy
   const today = toISODate(new Date());
   if (dateISO < today) return [];
   const minStart = dateISO === today ? nowMinutes() : 0;
@@ -398,6 +437,7 @@ const saveMock = () => {
   store.set("brzytwa.overrides", memory.overrides);
   store.set("brzytwa.users", memory.users);
   store.set("brzytwa.session", memory.session);
+  store.set("brzytwa.absences", memory.absences);
 };
 
 const ApiMock = {
@@ -485,6 +525,27 @@ const ApiMock = {
     const b = [...memory.created, ...Object.values(generatedCache).flat()].find((x) => x.id === id);
     return b ? enrich({ ...b, status }) : { id, status };
   },
+  async getAbsences({ barberId } = {}) {
+    await wait(100);
+    return memory.absences
+      .filter((a) => !barberId || a.barberId === barberId)
+      .map((a) => ({ ...a, barberName: MOCK_BARBERS.find((b) => b.id === a.barberId)?.name || "" }))
+      .sort((a, b) => a.start.localeCompare(b.start));
+  },
+  async createAbsence({ barberId, start, end, reason }) {
+    await wait(250);
+    if (!(start < end)) throw apiError("Data i godzina rozpoczęcia muszą być wcześniejsze niż data i godzina zakończenia", 400);
+    if (!barberId) throw apiError("Administrator musi podać ID fryzjera", 400);
+    const absence = { id: Date.now(), barberId, start, end, reason: (reason || "").trim() };
+    memory.absences.push(absence);
+    saveMock();
+    return { ...absence, barberName: MOCK_BARBERS.find((b) => b.id === barberId)?.name || "" };
+  },
+  async deleteAbsence(id) {
+    await wait(150);
+    memory.absences = memory.absences.filter((a) => a.id !== id);
+    saveMock();
+  },
 };
 
 /* =========================================================================
@@ -556,6 +617,7 @@ const Api = {
   // Strona podaje funkcję: true = można ją bezpiecznie przeładować po wykryciu backendu.
   setAutoReloadCheck: (fn) => { canAutoReload = fn; },
   displayStatus,
+  absenceRangesForDay,
 };
 for (const name of Object.keys(ApiMock)) {
   Api[name] = async (...args) => { await ready; return impl[name].apply(impl, args); };

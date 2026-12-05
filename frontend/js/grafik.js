@@ -4,6 +4,7 @@
 
    Z backendem: wymaga logowania. ADMIN widzi cały salon (/appointments/calendar/all),
    BARBER tylko swoją kolumnę (/appointments/calendar). Anulowanie: PATCH /cancel.
+   Nieobecności (urlop, przerwa): /api/absences — barber swoje, admin wszystkich.
    ========================================================================= */
 {
   const $ = (sel) => document.querySelector(sel);
@@ -33,12 +34,53 @@
     selectedId: null,
     confirmCancel: false,
     panelError: "",
+    absences: [],          // [{ id, barberId, barberName, start, end, reason }]
+    absencesError: "",
+    confirmDeleteAbs: null, // id nieobecności czekającej na drugie kliknięcie „Usuń”
   };
 
   const st = (b) => Api.displayStatus(b);
   const endOf = (b) => toHHMM(toMin(b.time) + b.durationMin);
   const initials = (name) => name.split(/\s+/).filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
   const statusKeys = () => Object.keys(Api.statuses).filter((k) => Api.can.statusChange || k !== "ARRIVED");
+
+  /* ---------- Nieobecności: pomocnicze ---------- */
+  const addDays = (iso, n) => { const d = fromISODate(iso); d.setDate(d.getDate() + n); return toISODate(d); };
+  const shortDay = (iso) => fromISODate(iso).toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "short" });
+  const barberName = (id) => state.barbers.find((b) => b.id === id)?.name || "";
+
+  // Nieobecności barbera w oglądanym dniu, przycięte do tego dnia (minuty od północy).
+  function absencesForDay(barberId, dateISO = state.date) {
+    const dayStart = `${dateISO}T00:00`, dayEnd = `${addDays(dateISO, 1)}T00:00`;
+    return state.absences
+      .filter((a) => a.barberId === barberId && a.start < dayEnd && a.end > dayStart)
+      .map((a) => ({ ...a, from: a.start <= dayStart ? 0 : toMin(a.start.slice(11)), to: a.end >= dayEnd ? 1440 : toMin(a.end.slice(11)) }));
+  }
+
+  // Czy nieobecność zajmuje całe godziny otwarcia salonu w tym dniu.
+  function absentAllDay(barberId, dateISO = state.date) {
+    const hours = openingHours(dateISO);
+    if (!hours) return false;
+    let t = hours[0] * 60;
+    for (const r of absencesForDay(barberId, dateISO).sort((a, b) => a.from - b.from)) {
+      if (r.from > t) break;
+      t = Math.max(t, r.to);
+    }
+    return t >= hours[1] * 60;
+  }
+
+  // Czytelny opis zakresu: „pon., 22 gru · cały dzień”, „22 gru – 31 gru · 10 dni”, „22 gru, 13:00–14:00”.
+  function absenceRange(a) {
+    const sd = a.start.slice(0, 10), st_ = a.start.slice(11), ed = a.end.slice(0, 10), et = a.end.slice(11);
+    if (st_ === "00:00" && et === "00:00") {
+      const last = addDays(ed, -1);
+      if (last === sd) return `${shortDay(sd)} · cały dzień`;
+      const days = Math.round((fromISODate(ed) - fromISODate(sd)) / 864e5);
+      return `${shortDay(sd)} – ${shortDay(last)} · ${days} dni`;
+    }
+    if (sd === ed) return `${shortDay(sd)}, ${st_}–${et}`;
+    return `${shortDay(sd)} ${st_} – ${shortDay(ed)} ${et}`;
+  }
 
   function visible() {
     const q = state.query.trim().toLowerCase();
@@ -82,7 +124,7 @@
     const revenue = active.reduce((sum, b) => sum + (b.price || 0), 0);
     const minutes = active.reduce((sum, b) => sum + b.durationMin, 0);
     const hours = openingHours(state.date);
-    const working = state.barbers.filter((b) => barberWorks(b, state.date)).length;
+    const working = state.barbers.filter((b) => barberWorks(b, state.date) && !absentAllDay(b.id)).length;
     const capacity = hours ? (hours[1] - hours[0]) * 60 * working : 0;
     const load = capacity ? Math.round((minutes / capacity) * 100) : 0;
     $("#stats").innerHTML = hours ? `
@@ -105,11 +147,13 @@
       `<div class="hour-label" style="top:${i * HOUR_PX}px">${pad2(DAY_START + i)}:00</div>`).join("");
 
     const head = state.barbers.map((b) => {
-      const works = barberWorks(b, state.date);
+      const absent = absentAllDay(b.id);
+      const works = barberWorks(b, state.date) && !absent;
       const n = list.filter((x) => x.barberId === b.id).length;
+      const sub = absent ? `Nieobecny${n ? ` · ${n} wiz.` : ""}` : works ? `${esc(b.role)} · ${n} wiz.` : "Dzień wolny";
       return `<div class="col-head">
         <span class="avatar">${esc(b.initials)}</span>
-        <span><b>${esc(b.name)}</b><small>${works ? `${esc(b.role)} · ${n} wiz.` : "Dzień wolny"}</small></span>
+        <span><b>${esc(b.name)}</b><small>${sub}</small></span>
         <i class="presence ${works ? "on" : ""}"></i>
       </div>`;
     }).join("");
@@ -122,6 +166,17 @@
         if (hours[0] > DAY_START) closed += `<div class="closed" style="top:0;height:${(hours[0] - DAY_START) * HOUR_PX}px"></div>`;
         if (hours[1] < DAY_END) closed += `<div class="closed" style="top:${(hours[1] - DAY_START) * HOUR_PX}px;height:${(DAY_END - hours[1]) * HOUR_PX}px"><span>Po godzinach</span></div>`;
       }
+      // Nieobecności (paski w kolumnie), przycięte do widocznej osi godzin
+      const absBlocks = hours && barberWorks(b, state.date) ? absencesForDay(b.id).map((a) => {
+        const from = Math.max(a.from, DAY_START * 60), to = Math.min(a.to, DAY_END * 60);
+        if (to <= from) return "";
+        const top = ((from - DAY_START * 60) / 60) * HOUR_PX;
+        const height = ((to - from) / 60) * HOUR_PX;
+        const time = a.from <= hours[0] * 60 && a.to >= hours[1] * 60 ? "Cały dzień" : `${toHHMM(a.from)}–${a.to >= 1440 ? "24:00" : toHHMM(a.to)}`;
+        return `<div class="absence" style="top:${top}px;height:${height}px" title="${esc(absenceRange(a))}">
+          <span><b>${esc(a.reason || "Nieobecność")}</b>${height >= 44 ? `<small>${time}</small>` : ""}</span>
+        </div>`;
+      }).join("") : "";
       const blocks = list.filter((x) => x.barberId === b.id).map((x) => {
         const s = st(x);
         const top = ((toMin(x.time) - DAY_START * 60) / 60) * HOUR_PX;
@@ -135,7 +190,7 @@
           <span class="appt-svc">${esc(x.serviceName)}</span>
         </button>`;
       }).join("");
-      return `<div class="col" style="height:${nHours * HOUR_PX}px">${closed}${blocks}</div>`;
+      return `<div class="col" style="height:${nHours * HOUR_PX}px">${closed}${absBlocks}${blocks}</div>`;
     }).join("");
 
     // Linia „teraz” (czerwona, jak w kalendarzu Apple)
@@ -200,6 +255,194 @@
         </button>`}`;
   }
 
+  /* ---------- Lista nieobecności (lewy panel) ---------- */
+  function renderAbsences() {
+    const now = `${toISODate(new Date())}T${toHHMM(nowMinutes())}`;
+    const ids = new Set(state.barbers.map((b) => b.id));
+    const upcoming = state.absences.filter((a) => a.end > now && ids.has(a.barberId));
+    const showName = state.barbers.length > 1;
+    $("#absences").innerHTML = `
+      <div class="abs-head">
+        <h3>Nieobecności</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-abs-open><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Dodaj</button>
+      </div>
+      ${state.absencesError ? `<p class="form-error small" role="alert">${esc(state.absencesError)}</p>` : ""}
+      ${upcoming.length ? `<ul class="abs-list">${upcoming.map((a) => `
+        <li class="${a.start.slice(0, 10) <= state.date && a.end > `${state.date}T00:00` ? "is-today" : ""}">
+          <button type="button" class="abs-item" data-abs-goto="${a.start.slice(0, 10) < toISODate(new Date()) ? toISODate(new Date()) : a.start.slice(0, 10)}">
+            <b>${esc(a.reason || "Nieobecność")}${showName ? ` · ${esc(a.barberName || barberName(a.barberId))}` : ""}</b>
+            <small>${esc(absenceRange(a))}</small>
+          </button>
+          <button type="button" class="abs-del ${state.confirmDeleteAbs === a.id ? "is-confirm" : ""}" data-abs-del="${a.id}"
+            aria-label="Usuń nieobecność ${esc(absenceRange(a))}">${state.confirmDeleteAbs === a.id ? "Usunąć?" : `<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>`}</button>
+        </li>`).join("")}</ul>` : `<p class="muted small">Brak zaplanowanych nieobecności.</p>`}`;
+  }
+
+  async function loadAbsences() {
+    try {
+      state.absences = (await Api.getAbsences()).sort((a, b) => a.start.localeCompare(b.start));
+      state.absencesError = "";
+    } catch (err) {
+      if (err.status === 401) return requireLogin();
+      state.absences = [];
+      state.absencesError = `Nie udało się pobrać nieobecności: ${err.message}`;
+    }
+  }
+
+  async function deleteAbsence(id) {
+    if (state.confirmDeleteAbs !== id) { state.confirmDeleteAbs = id; return renderAbsences(); }
+    state.confirmDeleteAbs = null;
+    try {
+      await Api.deleteAbsence(id);
+      state.absences = state.absences.filter((a) => a.id !== id);
+      state.absencesError = "";
+    } catch (err) {
+      state.absencesError = err.message;
+    }
+    renderAll();
+  }
+
+  /* ---------- Okno „Dodaj nieobecność” ---------- */
+  const dialog = $("#absenceDialog");
+  const REASONS = ["Urlop", "Przerwa", "Choroba", "Szkolenie"];
+  const form = { kind: "days", conflictKey: null, busy: false };
+
+  function openAbsenceDialog() {
+    const canPick = state.user?.role !== "BARBER";
+    const defaultBarber = state.barbers[0]?.id;
+    form.kind = "days"; form.conflictKey = null; form.busy = false;
+    dialog.innerHTML = `
+      <form class="abs-form" id="absForm" novalidate>
+        <div class="abs-form-head">
+          <h2>Dodaj nieobecność</h2>
+          <button type="button" class="icon-btn" data-abs-close aria-label="Zamknij"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <p class="muted small">W tym czasie klienci nie zarezerwują wizyty u ${canPick ? "wybranego barbera" : "Ciebie"}.</p>
+        ${canPick ? `
+        <label class="field"><span>Barber</span>
+          <select id="absBarber">${state.barbers.map((b) => `<option value="${b.id}" ${b.id === defaultBarber ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
+        </label>` : ""}
+        <div class="field"><span>Na jak długo</span>
+          <div class="chips" role="group" aria-label="Rodzaj nieobecności">
+            <button type="button" class="chip" data-abs-kind="days" aria-pressed="true">Cały dzień lub kilka dni</button>
+            <button type="button" class="chip" data-abs-kind="hours" aria-pressed="false">Kilka godzin</button>
+          </div>
+        </div>
+        <div class="field-row" data-kind="days">
+          <label class="field"><span>Od dnia</span><input type="date" id="absFrom" value="${state.date}" required></label>
+          <label class="field"><span>Do dnia (włącznie)</span><input type="date" id="absTo" value="${state.date}" required></label>
+        </div>
+        <div data-kind="hours" hidden>
+          <label class="field"><span>Dzień</span><input type="date" id="absDay" value="${state.date}" required></label>
+          <div class="field-row">
+            <label class="field"><span>Od godziny</span><input type="time" id="absStart" value="13:00" step="900" required></label>
+            <label class="field"><span>Do godziny</span><input type="time" id="absEnd" value="14:00" step="900" required></label>
+          </div>
+        </div>
+        <label class="field"><span>Powód <span class="muted">(opcjonalnie)</span></span>
+          <input type="text" id="absReason" maxlength="255" value="Urlop" autocomplete="off">
+        </label>
+        <div class="chips reason-chips">${REASONS.map((r) => `<button type="button" class="chip" data-abs-reason="${r}">${r}</button>`).join("")}</div>
+        <div id="absMsg" aria-live="polite"></div>
+        <div class="abs-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-abs-close>Anuluj</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="absSubmit">Dodaj nieobecność</button>
+        </div>
+      </form>`;
+    dialog.showModal();
+    $("#absForm").addEventListener("submit", (e) => { e.preventDefault(); submitAbsence(); });
+    $("#absForm").addEventListener("input", () => { form.conflictKey = null; setSubmitLabel(); if (!form.busy) $("#absMsg").innerHTML = ""; });
+  }
+
+  function setKind(kind) {
+    form.kind = kind; form.conflictKey = null;
+    dialog.querySelectorAll("[data-abs-kind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.absKind === kind)));
+    dialog.querySelectorAll("[data-kind]").forEach((el) => { el.hidden = el.dataset.kind !== kind; });
+    if (kind === "hours" && $("#absReason").value === "Urlop") $("#absReason").value = "Przerwa";
+    if (kind === "days" && $("#absReason").value === "Przerwa") $("#absReason").value = "Urlop";
+    $("#absMsg").innerHTML = "";
+    setSubmitLabel();
+  }
+
+  function setSubmitLabel() {
+    const btn = $("#absSubmit");
+    if (!btn) return;
+    btn.disabled = form.busy;
+    btn.textContent = form.busy ? "Zapisuję…" : form.conflictKey ? "Dodaj mimo to" : "Dodaj nieobecność";
+  }
+
+  const absMsg = (html, isError = true) => { $("#absMsg").innerHTML = html ? `<div class="${isError ? "form-error" : "abs-warn"}" role="alert">${html}</div>` : ""; };
+
+  // Wartości z formularza → { barberId, start, end, reason } albo komunikat błędu.
+  function readAbsenceForm() {
+    const barberId = state.user?.role === "BARBER" ? state.user.id : Number($("#absBarber")?.value);
+    const reason = $("#absReason").value.trim();
+    let start, end;
+    if (form.kind === "days") {
+      const from = $("#absFrom").value, to = $("#absTo").value;
+      if (!from || !to) return { error: "Podaj daty od i do." };
+      if (to < from) return { error: "Dzień końca nie może być wcześniej niż dzień początku." };
+      start = `${from}T00:00`; end = `${addDays(to, 1)}T00:00`;
+    } else {
+      const day = $("#absDay").value, a = $("#absStart").value, b = $("#absEnd").value;
+      if (!day || !a || !b) return { error: "Podaj dzień i godziny." };
+      if (b <= a) return { error: "Godzina końca musi być późniejsza niż godzina początku." };
+      start = `${day}T${a}`; end = `${day}T${b}`;
+    }
+    return { barberId, start, end, reason };
+  }
+
+  // Wizyty barbera, które wypadają w czasie nieobecności (backend ich nie odwołuje).
+  async function findConflicts({ barberId, start, end }) {
+    const days = [];
+    for (let d = start.slice(0, 10); d < end.slice(0, 10) || (d === end.slice(0, 10) && end.slice(11) !== "00:00"); d = addDays(d, 1)) {
+      days.push(d);
+      if (days.length >= 62) break; // dłuższe okresy sprawdzamy tylko na 2 miesiące do przodu
+    }
+    const lists = await Promise.all(days.map((date) => Api.getBookings({ date }).catch(() => [])));
+    return lists.flat()
+      .filter((b) => b.barberId === barberId && b.status !== "CANCELLED" && st(b) !== "COMPLETED")
+      .filter((b) => `${b.date}T${b.time}` < end && `${b.date}T${endOf(b)}` > start)
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  }
+
+  async function submitAbsence() {
+    if (form.busy) return;
+    const data = readAbsenceForm();
+    if (data.error) return absMsg(esc(data.error));
+    const key = `${data.barberId}|${data.start}|${data.end}`;
+    form.busy = true; setSubmitLabel();
+    try {
+      if (form.conflictKey !== key) {
+        const conflicts = await findConflicts(data);
+        if (conflicts.length) {
+          form.conflictKey = key;
+          const who = state.user?.role === "BARBER" ? "masz" : `${esc(barberName(data.barberId))} ma`;
+          absMsg(`<b>W tym czasie ${who} ${conflicts.length} ${conflicts.length === 1 ? "wizytę" : conflicts.length < 5 ? "wizyty" : "wizyt"}.</b>
+            Nieobecność ich nie odwoła — po dodaniu odwołaj je w grafiku albo umów klientów na inny termin.
+            <ul>${conflicts.slice(0, 5).map((b) => `<li><button type="button" class="link" data-abs-appt="${esc(b.id)}" data-date="${b.date}">${esc(shortDay(b.date))}, ${b.time} · ${esc(b.client.name)} · ${esc(b.serviceName)}</button></li>`).join("")}
+            ${conflicts.length > 5 ? `<li class="muted">…i ${conflicts.length - 5} więcej</li>` : ""}</ul>`, false);
+          return;
+        }
+      }
+      const created = await Api.createAbsence(data);
+      state.absences = [...state.absences, created].sort((a, b) => a.start.localeCompare(b.start));
+      state.absencesError = "";
+      dialog.close();
+      if (data.start.slice(0, 10) !== state.date && !(data.start < `${addDays(state.date, 1)}T00:00` && data.end > `${state.date}T00:00`)) {
+        load(data.start.slice(0, 10));
+      } else {
+        renderAll();
+      }
+    } catch (err) {
+      if (err.status === 401) { dialog.close(); return requireLogin(); }
+      form.conflictKey = null;
+      absMsg(esc(err.message));
+    } finally {
+      form.busy = false; setSubmitLabel();
+    }
+  }
+
   /* ---------- Mini kalendarz ---------- */
   const miniCal = createMonthCalendar($("#miniCal"), {
     selected: state.date,
@@ -230,6 +473,7 @@
   }
 
   function renderAll() {
+    renderAbsences();
     renderFilters();
     renderStats();
     renderBoard();
@@ -295,6 +539,8 @@
     $("#modeNote").textContent = Api.mode === "api"
       ? (user?.role === "BARBER" ? "Widzisz swój grafik z bazy salonu." : "Grafik całego salonu z bazy danych.")
       : "Tryb demo — backend nie odpowiada; wizyty to dane testowe, a rezerwacje ze strony „Rezerwacja” też tu trafiają.";
+    await loadAbsences();
+    if (!state.user && Api.mode === "api") return;
     load(state.date);
   }
 
@@ -303,6 +549,26 @@
     const t = e.target;
     if (t.closest("[data-logout]")) { Api.logout().then(() => (Api.mode === "api" ? requireLogin() : location.reload())); return; }
     if (document.body.classList.contains("needs-login")) return;
+
+    // Nieobecności
+    if (t.closest("[data-abs-open]")) return openAbsenceDialog();
+    if (t.closest("[data-abs-close]")) return dialog.close();
+    if (t === dialog) return dialog.close(); // kliknięcie w tło okna
+    const kind = t.closest("[data-abs-kind]");
+    if (kind) return setKind(kind.dataset.absKind);
+    const reason = t.closest("[data-abs-reason]");
+    if (reason) { $("#absReason").value = reason.dataset.absReason; return; }
+    const del = t.closest("[data-abs-del]");
+    if (del) return deleteAbsence(Number(del.dataset.absDel));
+    const go = t.closest("[data-abs-goto]");
+    if (go) return load(go.dataset.absGoto);
+    const conflict = t.closest("[data-abs-appt]");
+    if (conflict) {
+      dialog.close();
+      const id = conflict.dataset.absAppt;
+      return load(conflict.dataset.date).then(() => { state.selectedId = id; renderBoard(); renderDetails(); });
+    }
+    if (state.confirmDeleteAbs !== null) { state.confirmDeleteAbs = null; renderAbsences(); }
 
     const shift = t.closest("[data-shift]");
     if (shift) {

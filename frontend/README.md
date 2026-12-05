@@ -99,6 +99,9 @@ Wymuszenie trybu i adres: `js/api.js` → `API_CONFIG.MODE` (`"auto"`, `"api"`, 
 | Grafik — barber | `GET /api/appointments/calendar?date=` |
 | Grafik — zmiana statusu (Klient na miejscu, W trakcie, Zakończona) | `PATCH /api/appointments/{id}/status` |
 | Grafik — anulowanie | `PATCH /api/appointments/{id}/cancel` |
+| Grafik — nieobecności (lista) | `GET /api/absences` (barber: swoje, admin: wszystkie) |
+| Grafik — dodanie nieobecności | `POST /api/absences` (admin podaje `barberId`, barber nie) |
+| Grafik — usunięcie nieobecności | `DELETE /api/absences/{id}` |
 
 ### Zasady, które wynikają z backendu
 
@@ -106,6 +109,8 @@ Wymuszenie trybu i adres: `js/api.js` → `API_CONFIG.MODE` (`"auto"`, `"api"`, 
 - **Barber i admin** mogą zarezerwować wizytę z tej samej strony — w kroku 4 wpisują dane klienta bez konta.
 - **Grafik** wymaga logowania barbera lub admina; klient dostaje komunikat o braku dostępu. Link „Grafik salonu” widzą tylko te role.
 - **Klient anuluje** najpóźniej 2 godziny przed wizytą — komunikat przychodzi z backendu.
+- **Nieobecności (urlop, przerwa)** dodaje się w grafiku przyciskiem „Nieobecność” albo „Dodaj” w lewym panelu. Barber dodaje je tylko sobie, admin dowolnemu barberowi. W tym czasie backend nie pokazuje wolnych terminów u tego barbera i odrzuca rezerwacje.
+- **Nieobecność nie odwołuje wizyt**, które już są w tym czasie zarezerwowane. Frontend przed zapisem sprawdza grafik (do 2 miesięcy do przodu) i pokazuje listę takich wizyt; zapis wymaga wtedy drugiego kliknięcia „Dodaj mimo to”.
 - **Zajęty termin (409)** — strona wraca do wyboru godziny, pokazuje komunikat i pobiera godziny od nowa.
 - **Statusy wizyt** ustawia barber albo admin w grafiku: Potwierdzona → Klient na miejscu → W trakcie → Zakończona. Zakończonej i anulowanej nie da się już zmienić. Backend nazywa „W trakcie” `IN_PROGRESS`, a frontend `IN_SERVICE` — tłumaczy to `js/api.js`.
 - **Klient nie anuluje** wizyty, gdy jest już na miejscu albo usługa trwa.

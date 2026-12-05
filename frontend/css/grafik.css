@@ -176,3 +176,59 @@ body.needs-login .sched { display: none; }
   .top-right { gap: 8px; }
   .top-right .topnav a { padding: 0 10px; }
 }
+
+/* ---------- Nieobecności (urlop, przerwa) ---------- */
+.btn-xs { min-height: 32px; padding: 0 12px; gap: 6px; font-size: 13px; }
+.btn-xs svg { width: 15px; height: 15px; }
+.abs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.abs-head h3 { margin: 0; }
+.abs-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.abs-list li { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.abs-list li.is-today { border-color: rgba(217, 165, 124, 0.45); }
+.abs-item { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 9px 12px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.abs-item b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.abs-item small { color: var(--muted); font-size: 13px; }
+.abs-item small::first-letter { text-transform: uppercase; }
+.abs-item:hover b { color: var(--cognac-soft); }
+.abs-del { flex: none; display: grid; place-items: center; min-width: 40px; padding: 0 10px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--faint); font: 600 13px var(--font-body); cursor: pointer; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.abs-del svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.abs-del:hover { color: var(--danger); }
+.abs-del.is-confirm { background: var(--danger); color: #1c1e21; }
+
+/* pasek nieobecności w kolumnie barbera */
+.absence {
+  position: absolute; left: 0; right: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px;
+  background: repeating-linear-gradient(135deg, rgba(107, 130, 150, 0.16) 0 10px, rgba(107, 130, 150, 0.06) 10px 20px);
+  border-top: 2px solid var(--steel); border-bottom: 1px solid rgba(107, 130, 150, 0.5); pointer-events: none;
+}
+.absence span { display: grid; gap: 1px; padding: 5px 12px; border-radius: 10px; background: var(--bg); text-align: center; }
+.absence b { font-size: 13px; font-weight: 600; color: #d3e2ee; }
+.absence small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* okno „Dodaj nieobecność” */
+.dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; color: var(--ink); box-shadow: var(--shadow); }
+.dialog::backdrop { background: rgba(10, 11, 13, 0.62); backdrop-filter: blur(2px); }
+.abs-form { display: grid; gap: 16px; padding: 22px 24px 24px; }
+.abs-form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.abs-form-head h2 { font-size: 26px; }
+.abs-form > p { margin: -8px 0 0; }
+.abs-form .field { display: grid; gap: 6px; }
+.abs-form .field > span { font-size: 14px; font-weight: 500; }
+.abs-form .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.abs-form [data-kind="hours"] { display: grid; gap: 16px; }
+.abs-form [data-kind][hidden] { display: none; }
+.abs-form input, .abs-form select {
+  width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--ink); font: 16px var(--font-body); color-scheme: dark; outline: none;
+}
+.abs-form input:focus, .abs-form select:focus { border-color: var(--copper); }
+.reason-chips { margin-top: -8px; }
+.reason-chips .chip { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.abs-warn { padding: 12px 14px; border-radius: var(--radius-sm); background: rgba(217, 165, 124, 0.12); border: 1px solid rgba(217, 165, 124, 0.35); color: #f2d6c1; font-size: 14px; line-height: 1.5; }
+.abs-warn ul { margin: 8px 0 0; padding-left: 18px; }
+.abs-warn .link { padding: 0; border: 0; background: none; color: var(--cognac-soft); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.abs-actions { display: flex; justify-content: flex-end; gap: 10px; }
+@media (max-width: 600px) {
+  .abs-form { padding: 18px 16px 20px; }
+  .abs-form .field-row { grid-template-columns: 1fr; }
+}

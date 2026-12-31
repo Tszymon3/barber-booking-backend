@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontakt · Brzytwa</title>
+  <meta name="description" content="Adres, telefon i godziny otwarcia salonu Brzytwa w Łodzi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/wspolne.css">
+  <link rel="stylesheet" href="css/kontakt.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="m8.5 8.5 11 7.5M8.5 15.5l11-7.5"/></svg></span>
+      <span class="brand-name">Brzytwa<small>Barber Loft</small></span>
+    </a>
+    <div class="top-right">
+      <nav class="topnav" id="menu" aria-label="Główna nawigacja">
+        <a href="uslugi.html">Usługi</a>
+        <a href="zespol.html">Zespół</a>
+        <a href="kontakt.html" aria-current="page">Kontakt</a>
+        <a href="moje-wizyty.html" id="navKonto">Zaloguj się</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="rezerwacja.html"><span class="long">Umów wizytę</span><span class="short">Umów</span></a>
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <header class="page-head">
+      <h1>Kontakt</h1>
+      <p class="muted">Najszybciej umówisz się przez internet. W innych sprawach zadzwoń.</p>
+    </header>
+    <div class="contact">
+      <dl class="contact-list">
+        <div>
+          <dt>Adres</dt>
+          <dd><span data-salon="address"></span><a class="more" id="mapLink" target="_blank" rel="noopener">Pokaż na mapie</a></dd>
+        </div>
+        <div>
+          <dt>Telefon</dt>
+          <dd><a data-salon="phone"></a></dd>
+        </div>
+        <div>
+          <dt>Zmiana terminu</dt>
+          <dd><small>Wizytę odwołasz w zakładce <a href="moje-wizyty.html">Moje wizyty</a>, najpóźniej 2 godziny przed jej rozpoczęciem.</small></dd>
+        </div>
+      </dl>
+      <section class="card contact-hours">
+        <h2>Godziny otwarcia</h2>
+        <table class="hours" id="hours"></table>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div>
+        <p class="foot-name">Brzytwa</p>
+        <p class="muted"><span data-salon="address"></span><br><a data-salon="phone"></a></p>
+      </div>
+      <nav class="foot-nav" aria-label="Stopka">
+        <a href="uslugi.html">Usługi</a>
+        <a href="zespol.html">Zespół</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a href="rezerwacja.html">Umów wizytę</a>
+        <a href="grafik.html">Panel salonu</a>
+      </nav>
+    </div>
+    <p class="proto-note foot-in" id="modeNote"></p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/wspolne.js"></script>
+  <script src="js/kontakt.js"></script>
+</body>
+</html>

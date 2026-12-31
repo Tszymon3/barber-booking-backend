@@ -1,0 +1,21 @@
+/* =========================================================================
+   kontakt.css — adres, telefon, godziny
+   ========================================================================= */
+
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 40px 64px; align-items: start; }
+.contact-list { margin: 0; }
+.contact-list > div { padding: 24px 0; border-top: 1px solid var(--line); }
+.contact-list > div:last-child { border-bottom: 1px solid var(--line); }
+.contact-list dt { color: var(--muted); font-size: 15px; }
+.contact-list dd { margin: 6px 0 0; font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); line-height: 1.25; }
+.contact-list dd > a:not(.more) { text-decoration: none; }
+.contact-list dd > a:not(.more):hover { color: var(--cognac-soft); }
+.contact-list .more { display: block; width: fit-content; margin-top: 8px; font: 16px var(--font-body); }
+.contact-list small { display: block; max-width: 48ch; font: 16px/1.55 var(--font-body); }
+.contact-list small a { color: var(--cognac-soft); }
+.contact-hours { padding: 24px 24px 12px; }
+.contact-hours h2 { margin-bottom: 12px; font-size: 26px; }
+
+@media (max-width: 800px) {
+  .contact { grid-template-columns: 1fr; }
+}

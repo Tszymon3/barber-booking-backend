@@ -630,6 +630,18 @@
     e.target.id === "authForm" ? authSubmit() : submit();
   });
 
+  /* ---------- Wybór z linku ----------
+     uslugi.html prowadzi do rezerwacja.html?usluga=ID, a zespol.html do rezerwacja.html?barber=ID.
+     Po odczytaniu czyścimy adres, żeby odświeżenie strony zaczynało rezerwację od nowa. */
+  function applyLinkChoice() {
+    const params = new URLSearchParams(location.search);
+    const serviceId = Number(params.get("usluga"));
+    const barberId = Number(params.get("barber"));
+    if (state.barbers.some((b) => b.id === barberId)) state.barberId = barberId;
+    if (state.services.some((s) => s.id === serviceId)) { state.serviceId = serviceId; state.step = 2; }
+    if (location.search) try { history.replaceState(null, "", location.pathname); } catch { /* plik otwarty bez serwera */ }
+  }
+
   /* ---------- Start ---------- */
   // Po wykryciu backendu przeładuj stronę tylko, jeśli klient niczego jeszcze nie wybrał.
   Api.setAutoReloadCheck(() => state.step === 1 && !state.serviceId && !state.query && !$("#auth").open);
@@ -648,6 +660,8 @@
       ? "Połączono z backendem salonu — usługi, terminy i rezerwacje pochodzą z bazy."
       : "Tryb demo — backend nie odpowiada, więc usługi, barberzy i terminy to dane testowe.";
     renderAccount();
+    applyLinkChoice();
     render();
+    if (state.step === 2) loadNextFree();
   })();
 }

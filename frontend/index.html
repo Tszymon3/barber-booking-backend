@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Umów wizytę · Brzytwa</title>
+  <title>Brzytwa · barber w Łodzi</title>
+  <meta name="description" content="Barber shop przy Piotrkowskiej w Łodzi. Strzyżenie i broda, rezerwacja wizyt online.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/rezerwacja.css">
+  <link rel="stylesheet" href="css/wspolne.css">
+  <link rel="stylesheet" href="css/start.css">
 </head>
 <body>
   <header class="topbar">
@@ -17,44 +19,88 @@
       <span class="brand-name">Brzytwa<small>Barber Loft</small></span>
     </a>
     <div class="top-right">
-      <nav class="topnav" aria-label="Widoki prototypu">
-        <a href="index.html" aria-current="page">Rezerwacja</a>
-        <a href="moje-wizyty.html" id="navMoje" hidden>Moje wizyty</a>
-        <a href="grafik.html" id="navGrafik">Grafik salonu</a>
+      <nav class="topnav" id="menu" aria-label="Główna nawigacja">
+        <a href="uslugi.html">Usługi</a>
+        <a href="zespol.html">Zespół</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a href="moje-wizyty.html" id="navKonto">Zaloguj się</a>
       </nav>
-      <div class="account" id="account"></div>
+      <a class="btn btn-primary btn-sm" href="rezerwacja.html"><span class="long">Umów wizytę</span><span class="short">Umów</span></a>
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
 
-  <main class="booking">
-    <section class="intro">
-      <div>
-        <h1>Umów wizytę</h1>
-        <p class="muted" id="salonInfo"></p>
+  <main>
+    <section class="hero wrap">
+      <div class="hero-text">
+        <h1>Strzyżenie i&nbsp;broda na Piotrkowskiej</h1>
+        <p class="hero-lead">Wybierz usługę, barbera i godzinę. Wizytę umówisz przez internet, a zapłacisz na miejscu w salonie.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="rezerwacja.html">Umów wizytę</a>
+          <a class="btn btn-ghost" href="uslugi.html">Zobacz cennik</a>
+        </div>
+        <p class="hero-next" id="nextFree" aria-live="polite"></p>
       </div>
-      <ol class="steps" id="steps" aria-label="Kroki rezerwacji">
-        <li><button type="button" data-step="1"><b>1</b><span>Usługa</span></button></li>
-        <li><button type="button" data-step="2"><b>2</b><span>Barber</span></button></li>
-        <li><button type="button" data-step="3"><b>3</b><span>Termin</span></button></li>
-        <li><button type="button" data-step="4"><b>4</b><span>Dane</span></button></li>
-      </ol>
+      <svg class="razor" viewBox="0 0 520 460" aria-hidden="true">
+        <g class="razor-blade">
+          <path class="steel" d="M392 338 L330 330 Q318 328 316 316 L92 316 Q78 316 78 330 L78 372 Q78 384 92 384 L300 384 Q318 384 322 366 Q326 352 340 351 L392 354 Z"/>
+          <path class="edge" d="M80 376 H306"/>
+          <path class="steel" d="M392 338 Q436 336 462 308 L470 316 Q446 354 392 354 Z"/>
+          <text x="112" y="359">BRZYTWA</text>
+        </g>
+        <g class="razor-handle">
+          <path d="M408 330 Q420 346 406 362 Q250 398 66 378 Q44 374 46 356 Q48 338 70 338 Q240 352 408 330 Z"/>
+          <circle cx="392" cy="346" r="6"/><circle cx="84" cy="358" r="5"/>
+        </g>
+      </svg>
     </section>
 
-    <div class="layout">
-      <section class="panel" id="panel" aria-live="polite"></section>
+    <section class="wrap block">
+      <div class="block-head">
+        <h2>Usługi</h2>
+        <a class="more" href="uslugi.html">Pełny cennik</a>
+      </div>
+      <ul class="price-list" id="services"></ul>
+    </section>
 
-      <aside class="summary card" id="summary" aria-label="Podsumowanie wizyty"></aside>
-    </div>
+    <section class="wrap block">
+      <div class="block-head">
+        <h2>Zespół</h2>
+        <a class="more" href="zespol.html">Poznaj barberów</a>
+      </div>
+      <ul class="people" id="team"></ul>
+    </section>
 
-    <p class="proto-note" id="modeNote"></p>
+    <section class="wrap block visit-us">
+      <div>
+        <h2>Wpadnij do salonu</h2>
+        <p class="visit-address" data-salon="address"></p>
+        <a class="more" href="kontakt.html">Dojazd i kontakt</a>
+      </div>
+      <table class="hours" id="hours"></table>
+    </section>
   </main>
 
-  <div class="mobile-bar" id="mobileBar"></div>
-
-  <dialog class="auth" id="auth" aria-labelledby="authTitle"></dialog>
+  <footer class="foot">
+    <div class="foot-in">
+      <div>
+        <p class="foot-name">Brzytwa</p>
+        <p class="muted"><span data-salon="address"></span><br><a data-salon="phone"></a></p>
+      </div>
+      <nav class="foot-nav" aria-label="Stopka">
+        <a href="uslugi.html">Usługi</a>
+        <a href="zespol.html">Zespół</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a href="rezerwacja.html">Umów wizytę</a>
+        <a href="grafik.html">Panel salonu</a>
+      </nav>
+    </div>
+    <p class="proto-note foot-in" id="modeNote"></p>
+  </footer>
 
   <script src="js/api.js"></script>
   <script src="js/calendar.js"></script>
-  <script src="js/rezerwacja.js"></script>
+  <script src="js/wspolne.js"></script>
+  <script src="js/start.js"></script>
 </body>
 </html>

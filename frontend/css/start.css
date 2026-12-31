@@ -1,0 +1,46 @@
+/* =========================================================================
+   start.css — strona główna
+   ========================================================================= */
+
+/* ---------- Baner z brzytwą, która otwiera się przy wejściu ---------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 32px;
+  min-height: min(680px, calc(100vh - 68px)); padding-block: 40px 56px;
+}
+.hero h1 { font-size: clamp(38px, 6.4vw, 88px); text-transform: uppercase; }
+.hero-lead { max-width: 46ch; margin: 24px 0 32px; color: var(--muted); font-size: 18px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-next { min-height: 26px; margin: 24px 0 0; color: var(--muted); font-size: 15px; }
+.hero-next b { color: var(--cognac-soft); font-weight: 600; }
+
+.razor { width: 100%; height: auto; overflow: visible; }
+.razor-blade { transform-origin: 392px 346px; transform: rotate(62deg); animation: razor-open 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards; }
+@keyframes razor-open { from { transform: rotate(0deg); } }
+.razor .steel { fill: #aeb6bd; }
+.razor .edge { fill: none; stroke: #eef1f3; stroke-width: 5; }
+.razor text { fill: #6d757c; font: 500 27px var(--font-display); letter-spacing: 0.16em; }
+.razor-handle path { fill: var(--cognac); }
+.razor-handle circle { fill: var(--cognac-soft); }
+
+/* ---------- Sekcje ---------- */
+.block { padding-block: clamp(40px, 6vw, 72px); }
+.block h2 { font-size: clamp(30px, 4vw, 44px); text-transform: uppercase; }
+.block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+.people a {
+  display: flex; align-items: center; gap: 16px; padding: 18px; text-decoration: none;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.people a:hover { border-color: var(--line-strong); }
+.people b { display: block; font-size: 17px; }
+.people .muted { font-size: 14px; }
+
+.visit-us { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 32px 64px; align-items: start; padding-bottom: 96px; }
+.visit-address { margin: 16px 0 8px; font-size: 20px; }
+
+@media (max-width: 800px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-block: 36px 24px; }
+  .razor { width: min(360px, 88%); margin: 0 auto; }
+  .visit-us { grid-template-columns: 1fr; }
+}

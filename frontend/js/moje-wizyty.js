@@ -50,7 +50,7 @@
     const upcoming = state.visits.filter(isUpcoming).sort((a, b) => startOf(a) - startOf(b));
     const history = state.visits.filter((v) => !isUpcoming(v)).sort((a, b) => startOf(b) - startOf(a));
     $("#upcoming").innerHTML = upcoming.length ? upcoming.map(card).join("")
-      : `<li class="empty">Nie masz zaplanowanych wizyt. <a href="index.html">Umów wizytę</a></li>`;
+      : `<li class="empty">Nie masz zaplanowanych wizyt. <a href="rezerwacja.html">Umów wizytę</a></li>`;
     $("#history").innerHTML = history.length ? history.map(card).join("") : `<li class="empty">Tu pojawią się odbyte i anulowane wizyty.</li>`;
   }
 
@@ -72,12 +72,17 @@
     renderAccount();
     $("#content").hidden = true;
     showLoginGate($("#gate"), {
-      title: "Moje wizyty",
-      lead: "Zaloguj się, żeby zobaczyć swoje rezerwacje.",
-      roles: ["CLIENT"],
+      title: "Zaloguj się",
+      lead: "Klient zobaczy swoje wizyty, a barber i administrator grafik salonu.",
       hint: Api.mode === "api" ? "Konto testowe: klient@barber.pl / klient123" : "Tryb demo: zaloguj się kontem założonym przy rezerwacji.",
-      onSuccess: (user) => start(user),
+      onSuccess: (user) => enter(user),
     });
+  }
+
+  // Klient zostaje tutaj, a barber i administrator przechodzą do grafiku.
+  function enter(user) {
+    if (Api.isStaff(user)) return location.replace("grafik.html");
+    start(user);
   }
 
   function start(user) {
@@ -114,7 +119,7 @@
   (async () => {
     await Api.ready;
     const user = await Api.currentUser();
-    if (!user || user.role !== "CLIENT") return requireLogin();
-    start(user);
+    if (!user) return requireLogin();
+    enter(user);
   })();
 }

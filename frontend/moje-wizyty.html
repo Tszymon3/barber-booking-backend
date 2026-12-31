@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/wspolne.css">
   <link rel="stylesheet" href="css/moje-wizyty.css">
 </head>
 <body>
@@ -17,11 +18,15 @@
       <span class="brand-name">Brzytwa<small>Barber Loft</small></span>
     </a>
     <div class="top-right">
-      <nav class="topnav" aria-label="Nawigacja">
-        <a href="index.html">Rezerwacja</a>
+      <nav class="topnav" id="menu" aria-label="Główna nawigacja">
+        <a href="uslugi.html">Usługi</a>
+        <a href="zespol.html">Zespół</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a href="rezerwacja.html">Rezerwacja</a>
         <a href="moje-wizyty.html" aria-current="page">Moje wizyty</a>
       </nav>
       <div class="account" id="account"></div>
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
 
@@ -30,7 +35,7 @@
     <div id="content" hidden>
       <div class="mine-head">
         <h1>Moje wizyty</h1>
-        <a class="btn btn-primary btn-sm" href="index.html"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Umów wizytę</a>
+        <a class="btn btn-primary btn-sm" href="rezerwacja.html"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Umów wizytę</a>
       </div>
       <p class="form-error" id="error" role="alert" hidden></p>
       <section>
@@ -47,6 +52,7 @@
 
   <script src="js/api.js"></script>
   <script src="js/calendar.js"></script>
+  <script src="js/wspolne.js"></script>
   <script src="js/login-gate.js"></script>
   <script src="js/moje-wizyty.js"></script>
 </body>

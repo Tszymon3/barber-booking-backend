@@ -1,0 +1,13 @@
+/* =========================================================================
+   zespol.css — zespół barberów
+   ========================================================================= */
+
+.team { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.member { display: flex; flex-direction: column; padding: 24px; }
+.member .avatar { width: 88px; height: 88px; margin-bottom: 20px; font-size: 32px; }
+.member h2 { font-size: 28px; }
+.member p { margin: 4px 0 0; }
+.member-next { padding: 16px 0 20px; color: var(--muted); font-size: 15px; }
+.member-next b { display: block; color: var(--ink); font-weight: 600; }
+.member-next b::first-letter { text-transform: uppercase; }
+.member .btn { margin-top: auto; }

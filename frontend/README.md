@@ -4,7 +4,7 @@ Prototyp systemu rezerwacji wizyt w barber shopie. Czysty HTML, CSS i JavaScript
 
 ## Uruchomienie
 
-Wystarczy otworzyć `index.html` w przeglądarce. Wygodniej jest jednak uruchomić prosty serwer:
+Wystarczy otworzyć `index.html` (strona główna) w przeglądarce. Wygodniej jest jednak uruchomić prosty serwer:
 
 ```bash
 # z katalogu projektu
@@ -17,14 +17,22 @@ Potem wejdź na http://localhost:8000.
 ## Struktura
 
 ```
-index.html          strona klienta: usługa → barber → termin → dane → potwierdzenie
+index.html          strona główna
+uslugi.html         usługi i cennik (z bazy)
+zespol.html         barberzy i ich najbliższe terminy (z bazy)
+kontakt.html        adres, telefon, godziny otwarcia
+rezerwacja.html     rezerwacja: usługa → barber → termin → dane → potwierdzenie
 moje-wizyty.html    lista wizyt klienta z anulowaniem
 grafik.html         panel barbera/administratora: grafik dnia z kolumnami barberów
 css/base.css        kolory, typografia, przyciski, kalendarz (wspólne)
+css/wspolne.css     menu na telefonie, stopka, cennik, godziny (strony publiczne)
+css/start.css, uslugi.css, zespol.css, kontakt.css   style poszczególnych stron
 css/rezerwacja.css  style strony rezerwacji
 css/grafik.css      style grafiku
 css/moje-wizyty.css style listy wizyt
 js/api.js           warstwa danych: backend Spring Boot albo tryb demo
+js/wspolne.js       menu, stopka i funkcje wspólne dla stron publicznych
+js/start.js, uslugi.js, zespol.js, kontakt.js   logika poszczególnych stron
 js/login-gate.js    ekran logowania dla grafiku i „Moich wizyt”
 js/moje-wizyty.js   logika „Moich wizyt”
 js/calendar.js      kalendarz miesiąca w stylu iOS (używany na obu stronach)
@@ -39,7 +47,7 @@ js/grafik.js        logika grafiku
 
 | Ekran w Figmie | Gdzie w kodzie |
 |---|---|
-| 1 Usługa, 2 Barber, 3 Termin | `index.html`, kroki 1–3 w `js/rezerwacja.js` |
+| 1 Usługa, 2 Barber, 3 Termin | `rezerwacja.html`, kroki 1–3 w `js/rezerwacja.js` |
 | 4 Dane / 4 Dane — zalogowany | krok 4 (`renderForm`) |
 | Okno logowania / rejestracji (nakładka) | `<dialog id="auth">`, zakładki Logowanie i Nowe konto (`renderAuth`) |
 | 5 Sukces | `renderDone` |
@@ -88,6 +96,8 @@ Wymuszenie trybu i adres: `js/api.js` → `API_CONFIG.MODE` (`"auto"`, `"api"`, 
 
 | Ekran | Endpoint |
 |---|---|
+| Strona główna, usługi | `GET /api/services` |
+| Strona główna, zespół | `GET /api/barbers`, `GET /api/barbers?serviceId=` |
 | Krok 1 — usługi | `GET /api/services` |
 | Krok 2 — barberzy i „Najbliżej: …” | `GET /api/barbers?serviceId=` (pole `nextAvailableSlot`) |
 | Krok 3 — godziny | `GET /api/slots?date=&serviceId=[&barberId=]` |

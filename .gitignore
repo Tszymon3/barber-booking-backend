@@ -35,3 +35,8 @@ build/
 ### Lokalne sekrety i logi ###
 .env
 *.log
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+.claude/
+Claude outputs/

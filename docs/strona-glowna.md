@@ -23,7 +23,7 @@ Przed pracą wczytaj skill `frontend-design`, a efekt sprawdź przez `playwright
 6. **Zespół.** Barberzy z API, klik prowadzi do `rezerwacja.html?barber=ID`.
 7. **FAQ.** 4–5 pytań w `<details>`: rezerwacja, konto, odwołanie wizyty (najpóźniej 2 godziny przed), płatność na miejscu.
 8. **Lokalizacja.** Przyciemniona mapa na całą szerokość, a na niej po lewej panel: godziny, telefon, adres, „Pokaż na mapie”. Na telefonie panel nad mapą.
-9. **Stopka** wspólna, bez zmian.
+9. **Stopka** wspólna, bez linków „Umów wizytę” i „Panel salonu”. Barber i admin logują się przez „Zaloguj się” w menu.
 
 ## Czego nie robimy
 

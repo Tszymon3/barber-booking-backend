@@ -31,53 +31,150 @@
   </header>
 
   <main>
-    <section class="hero wrap">
-      <div class="hero-text">
-        <h1>Strzyżenie i&nbsp;broda na Piotrkowskiej</h1>
-        <p class="hero-lead">Wybierz usługę, barbera i godzinę. Wizytę umówisz przez internet, a zapłacisz na miejscu w salonie.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="rezerwacja.html">Umów wizytę</a>
-          <a class="btn btn-ghost" href="uslugi.html">Zobacz cennik</a>
+    <!-- 1. Góra strony: brzytwy otwierają się raz, przy wejściu -->
+    <section class="hero">
+      <div class="hero-stage">
+        <div class="hero-name">
+          <svg class="razor razor-left" viewBox="0 0 520 460" aria-hidden="true"><use href="#razor"/></svg>
+          <svg class="razor razor-right" viewBox="0 0 520 460" aria-hidden="true">
+            <g id="razor">
+              <g class="razor-blade">
+                <path class="steel" d="M392 338 L330 330 Q318 328 316 316 L92 316 Q78 316 78 330 L78 372 Q78 384 92 384 L300 384 Q318 384 322 366 Q326 352 340 351 L392 354 Z"/>
+                <path class="edge" d="M80 376 H306"/>
+                <path class="steel" d="M392 338 Q436 336 462 308 L470 316 Q446 354 392 354 Z"/>
+              </g>
+              <g class="razor-handle">
+                <path d="M408 330 Q420 346 406 362 Q250 398 66 378 Q44 374 46 356 Q48 338 70 338 Q240 352 408 330 Z"/>
+                <circle cx="392" cy="346" r="6"/><circle cx="84" cy="358" r="5"/>
+              </g>
+            </g>
+          </svg>
+          <h1>Brzytwa</h1>
         </div>
-        <p class="hero-next" id="nextFree" aria-live="polite"></p>
+        <p class="hero-lead">Strzyżenie i&nbsp;broda na Piotrkowskiej w&nbsp;Łodzi</p>
+        <a class="btn btn-primary hero-cta" href="rezerwacja.html">Umów wizytę</a>
       </div>
-      <svg class="razor" viewBox="0 0 520 460" aria-hidden="true">
-        <g class="razor-blade">
-          <path class="steel" d="M392 338 L330 330 Q318 328 316 316 L92 316 Q78 316 78 330 L78 372 Q78 384 92 384 L300 384 Q318 384 322 366 Q326 352 340 351 L392 354 Z"/>
-          <path class="edge" d="M80 376 H306"/>
-          <path class="steel" d="M392 338 Q436 336 462 308 L470 316 Q446 354 392 354 Z"/>
-          <text x="112" y="359">BRZYTWA</text>
-        </g>
-        <g class="razor-handle">
-          <path d="M408 330 Q420 346 406 362 Q250 398 66 378 Q44 374 46 356 Q48 338 70 338 Q240 352 408 330 Z"/>
-          <circle cx="392" cy="346" r="6"/><circle cx="84" cy="358" r="5"/>
-        </g>
-      </svg>
+      <ul class="hero-info wrap">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="todayHours"></span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <a href="#lokalizacja" data-salon="address"></a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
+          <span id="nextFree" aria-live="polite">Sprawdzam wolne terminy…</span>
+        </li>
+      </ul>
     </section>
 
-    <section class="wrap block">
-      <div class="block-head">
-        <h2>Usługi</h2>
-        <a class="more" href="uslugi.html">Pełny cennik</a>
+    <!-- 2. Dwa kafle -->
+    <nav class="tiles" aria-label="Rodzaje usług">
+      <a class="tile" href="uslugi.html#strzyzenie">
+        <img src="assets/images/strzyzenie.webp" alt="Barber strzyże kark klienta maszynką" width="1024" height="683" loading="lazy">
+        <span>Strzyżenie</span>
+      </a>
+      <a class="tile" href="uslugi.html#broda">
+        <img src="assets/images/broda.webp" alt="Golenie policzka brzytwą nad rudą brodą" width="960" height="640" loading="lazy">
+        <span>Broda</span>
+      </a>
+    </nav>
+
+    <!-- 3. Usługi -->
+    <section class="band band-alt">
+      <div class="wrap">
+        <div class="block-head">
+          <h2>Usługi</h2>
+          <a class="more" href="uslugi.html">Pełny cennik</a>
+        </div>
+        <ol class="service-list" id="services"></ol>
       </div>
-      <ul class="price-list" id="services"></ul>
     </section>
 
-    <section class="wrap block">
-      <div class="block-head">
-        <h2>Zespół</h2>
-        <a class="more" href="zespol.html">Poznaj barberów</a>
+    <!-- 4. O salonie -->
+    <section class="band">
+      <div class="wrap about">
+        <img src="assets/images/salon.webp" alt="Klasyczny fotel barberski w drewnianym wnętrzu" width="1024" height="683" loading="lazy">
+        <div>
+          <h2>Siadasz, a&nbsp;my robimy swoje</h2>
+          <p>Brzytwa to barber loft przy Piotrkowskiej w&nbsp;Łodzi. Strzyżemy włosy, trymujemy brody i&nbsp;golimy brzytwą.</p>
+          <p>Usługę, barbera i&nbsp;godzinę wybierasz przez internet. Płacisz na miejscu, po wizycie.</p>
+          <a class="more" href="zespol.html">Poznaj barberów</a>
+        </div>
       </div>
-      <ul class="people" id="team"></ul>
     </section>
 
-    <section class="wrap block visit-us">
-      <div>
-        <h2>Wpadnij do salonu</h2>
-        <p class="visit-address" data-salon="address"></p>
-        <a class="more" href="kontakt.html">Dojazd i kontakt</a>
+    <!-- 5. Galeria -->
+    <section class="band band-alt">
+      <div class="wrap">
+        <h2>Przy pracy</h2>
+        <div class="gallery">
+          <img class="g-tall" src="assets/images/galeria-1.webp" alt="Brodaty barber cieniuje bok głowy klienta" width="960" height="1200" loading="lazy">
+          <img class="g-wide" src="assets/images/galeria-2.webp" alt="Barber goli klienta leżącego w fotelu" width="960" height="640" loading="lazy">
+          <img src="assets/images/galeria-3.webp" alt="Golenie szyi brzytwą, zdjęcie czarno-białe" width="1024" height="725" loading="lazy">
+          <img src="assets/images/galeria-4.webp" alt="Barber rozczesuje włosy klienta grzebieniem" width="1024" height="683" loading="lazy">
+          <img src="assets/images/galeria-5.webp" alt="Olejek do brody na ręczniku obok maszynki i nożyczek" width="1024" height="683" loading="lazy">
+          <img src="assets/images/galeria-6.webp" alt="Brzytwa, pędzel i miseczka do golenia" width="1024" height="683" loading="lazy">
+        </div>
       </div>
-      <table class="hours" id="hours"></table>
+    </section>
+
+    <!-- 6. Zespół -->
+    <section class="band">
+      <div class="wrap">
+        <div class="block-head">
+          <h2>Zespół</h2>
+          <a class="more" href="zespol.html">Wolne terminy barberów</a>
+        </div>
+        <ul class="people" id="team"></ul>
+      </div>
+    </section>
+
+    <!-- 7. Pytania -->
+    <section class="band band-alt">
+      <div class="wrap faq">
+        <h2>Częste pytania</h2>
+        <div>
+          <details>
+            <summary>Jak umówić wizytę?</summary>
+            <p>Kliknij „Umów wizytę”, wybierz usługę, barbera i&nbsp;wolną godzinę. Na koniec zobaczysz podsumowanie.</p>
+          </details>
+          <details>
+            <summary>Czy potrzebuję konta?</summary>
+            <p>Nie potrzebujesz konta do umówienia wizyty. Podczas umawiania wizyty możesz je założyć, żeby później sprawdzić swoje wizyty bądź łatwiej umówić się na kolejną.</p>
+          </details>
+          <details>
+            <summary>Czy mogę wybrać barbera?</summary>
+            <p>Tak. Jeśli nie masz ulubionego, wybierz dowolnego, a&nbsp;zobaczysz więcej wolnych godzin.</p>
+          </details>
+          <details>
+            <summary>Do kiedy mogę odwołać wizytę?</summary>
+            <p>Najpóźniej 2&nbsp;godziny przed jej rozpoczęciem, w&nbsp;zakładce <a href="moje-wizyty.html">Moje wizyty</a>. Później zadzwoń: <a data-salon="phone"></a>.</p>
+          </details>
+          <details>
+            <summary>Jak zapłacę?</summary>
+            <p>Na miejscu w&nbsp;salonie. Przy rezerwacji nic nie płacisz.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Lokalizacja. Mapa jest tylko podglądem, przesuwać można ją po kliknięciu „Pokaż na mapie”. -->
+    <section class="place" id="lokalizacja">
+      <div class="place-map">
+        <iframe title="Mapa okolicy salonu" tabindex="-1" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=19.4513%2C51.7615%2C19.4663%2C51.7659&amp;layer=mapnik"></iframe>
+        <svg class="place-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 23s8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 8 13 8 13Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <p class="place-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+      </div>
+      <div class="place-panel">
+        <h2>Tu nas znajdziesz</h2>
+        <p class="place-address" data-salon="address"></p>
+        <p><a data-salon="phone"></a></p>
+        <table class="hours" id="hours"></table>
+        <a class="btn btn-ghost btn-block" id="mapLink" target="_blank" rel="noopener">Pokaż na mapie</a>
+      </div>
     </section>
   </main>
 
@@ -91,8 +188,6 @@
         <a href="uslugi.html">Usługi</a>
         <a href="zespol.html">Zespół</a>
         <a href="kontakt.html">Kontakt</a>
-        <a href="rezerwacja.html">Umów wizytę</a>
-        <a href="grafik.html">Panel salonu</a>
       </nav>
     </div>
     <p class="proto-note foot-in" id="modeNote"></p>

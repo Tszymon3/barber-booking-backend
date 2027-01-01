@@ -24,7 +24,7 @@
 .page-head { margin-bottom: clamp(28px, 4vw, 48px); }
 .page-head h1 { font-size: clamp(38px, 6vw, 64px); text-transform: uppercase; }
 .page-head p { max-width: 56ch; margin: 12px 0 0; }
-.more { color: var(--cognac-soft); text-underline-offset: 4px; }
+.more { color: var(--cognac-soft); transition: color 0.18s; }
 .more:hover { color: var(--ink); }
 
 /* ---------- Cennik: nazwa ..... cena ---------- */
@@ -55,7 +55,7 @@
 .foot-name { font-family: var(--font-display); font-size: 22px; text-transform: uppercase; }
 .foot-nav { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px 24px; }
 .foot-nav a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
-.foot-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.foot-nav a:hover { color: var(--ink); }
 .foot .proto-note { margin-block: 24px 0; }
 
 .state { display: flex; align-items: center; gap: 12px; padding: 24px 0; color: var(--muted); }

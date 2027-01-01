@@ -12,6 +12,32 @@
     document.querySelectorAll(".tile img, .gallery img").forEach((el, i) => el.style.setProperty("--delay", `${(i % 2) * 0.12}s`));
     document.documentElement.classList.add("anim");
 
+    // Pytania rozwijają się płynnie. Zwijane pytanie zamykamy dopiero po animacji (stąd klasa .is-closing).
+    document.querySelectorAll(".faq details").forEach((item) => {
+      const summary = item.querySelector("summary");
+      const answer = item.querySelector("p");
+      let running = [];
+      summary.addEventListener("click", (e) => {
+        e.preventDefault();
+        const opening = !item.open || item.classList.contains("is-closing");
+        const from = item.offsetHeight;
+        running.forEach((a) => a.cancel());
+        item.open = true;
+        item.classList.toggle("is-closing", !opening);
+        const to = opening ? item.offsetHeight : summary.offsetHeight + 1; // 1 px to dolna linia
+        const timing = { duration: 320, easing: "cubic-bezier(0.3, 0, 0.1, 1)" };
+        item.style.overflow = "hidden";
+        running = [
+          item.animate({ height: [`${from}px`, `${to}px`] }, timing),
+          answer.animate({ opacity: opening ? [0, 1] : [1, 0] }, timing),
+        ];
+        running[0].onfinish = () => {
+          item.style.overflow = "";
+          if (!opening) { item.open = false; item.classList.remove("is-closing"); }
+        };
+      });
+    });
+
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       const el = entry.target;

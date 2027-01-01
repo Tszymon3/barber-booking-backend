@@ -7,7 +7,7 @@
 /* ---------- Nagłówek + kroki ---------- */
 .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; margin-bottom: 28px; }
 .intro h1 { font-size: clamp(38px, 5vw, 52px); text-transform: uppercase; letter-spacing: 0.01em; }
-.intro p { margin: 8px 0 0; font-size: 15px; }
+.intro p { margin: 18px 0 0; font-size: 15px; }
 
 .steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .steps button {
@@ -124,7 +124,8 @@
 .sum-row dd::first-letter { text-transform: uppercase; }
 .sum-row dd small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
 .sum-row.is-empty dd { color: var(--faint); }
-.link { border: 0; background: none; padding: 4px 0; color: var(--cognac-soft); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.link { border: 0; background: none; padding: 4px 0; color: var(--cognac-soft); font-size: 13px; }
+.link:hover { color: var(--ink); }
 .sum-total { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0; margin-bottom: 4px; border-top: 1px solid var(--line-strong); }
 .sum-total span { color: var(--muted); }
 .sum-total strong { font-family: var(--font-display); font-size: 28px; font-weight: 500; }
